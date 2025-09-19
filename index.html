@@ -2,9 +2,71 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hero Section with YouTube Background Video</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#000000">
+    <meta name="color-scheme" content="light dark">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="HandheldFriendly" content="true">
+    <meta name="MobileOptimized" content="320">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="description" content="Immersive hero section with YouTube video background, optimized for all devices including iOS Low Power Mode">
+    <meta name="robots" content="index, follow">
+    <title>Hero Section with YouTube Background Video - Accessible & Universal</title>
+
+    <!-- Preconnect for performance -->
+    <link rel="preconnect" href="https://www.youtube.com">
+    <link rel="preconnect" href="https://www.google.com">
+    <link rel="preconnect" href="https://i.ytimg.com" crossorigin>
+    <link rel="dns-prefetch" href="https://www.youtube.com">
+    <link rel="dns-prefetch" href="https://www.google.com">
     <style>
+        /* CSS Variables for theming and maintenance */
+        :root {
+            --hero-height: 100vh;
+            --hero-height-safe: 100dvh; /* Dynamic viewport height */
+            --overlay-gradient-start: rgba(0, 0, 0, 0.4);
+            --overlay-gradient-end: rgba(0, 0, 0, 0.6);
+            --text-primary: #ffffff;
+            --text-shadow-primary: 2px 2px 4px rgba(0, 0, 0, 0.7);
+            --text-shadow-secondary: 1px 1px 2px rgba(0, 0, 0, 0.7);
+            --cta-gradient-start: #667eea;
+            --cta-gradient-end: #764ba2;
+            --animation-duration: 1.5s;
+            --animation-easing: cubic-bezier(0.4, 0.0, 0.2, 1);
+            --safe-area-inset-top: env(safe-area-inset-top);
+            --safe-area-inset-bottom: env(safe-area-inset-bottom);
+            --safe-area-inset-left: env(safe-area-inset-left);
+            --safe-area-inset-right: env(safe-area-inset-right);
+        }
+
+        /* Dark mode support */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --overlay-gradient-start: rgba(0, 0, 0, 0.5);
+                --overlay-gradient-end: rgba(0, 0, 0, 0.7);
+            }
+        }
+
+        /* High contrast mode support */
+        @media (prefers-contrast: high) {
+            :root {
+                --text-shadow-primary: 3px 3px 0px #000000;
+                --text-shadow-secondary: 2px 2px 0px #000000;
+                --overlay-gradient-start: rgba(0, 0, 0, 0.6);
+                --overlay-gradient-end: rgba(0, 0, 0, 0.8);
+            }
+        }
+
+        /* Reduced transparency support */
+        @media (prefers-reduced-transparency: reduce) {
+            :root {
+                --overlay-gradient-start: rgba(0, 0, 0, 0.9);
+                --overlay-gradient-end: rgba(0, 0, 0, 0.9);
+            }
+        }
         * {
             margin: 0;
             padding: 0;
@@ -12,8 +74,27 @@
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Helvetica Neue', Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol';
             overflow-x: hidden;
+            overflow-x: clip; /* Better than hidden for accessibility */
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: optimizeLegibility;
+            min-height: 100vh;
+            min-height: -webkit-fill-available; /* iOS Safari fix */
+            position: relative;
+        }
+
+        /* Ensure proper scrolling on iOS */
+        html {
+            height: -webkit-fill-available;
+            scroll-behavior: smooth;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
         }
 
         /* Hero Section Container */
@@ -21,10 +102,25 @@
             position: relative;
             width: 100%;
             height: 100vh;
+            height: var(--hero-height-safe, 100vh);
+            min-height: 500px; /* Fallback for very small viewports */
             overflow: hidden;
+            overflow: clip;
             display: flex;
             align-items: center;
             justify-content: center;
+            contain: layout style paint; /* Performance optimization */
+            isolation: isolate; /* Create stacking context */
+        }
+
+        /* Support for iPhone notch and safe areas */
+        @supports (padding: max(0px)) {
+            .hero-section {
+                padding-top: max(0px, var(--safe-area-inset-top));
+                padding-bottom: max(0px, var(--safe-area-inset-bottom));
+                padding-left: max(0px, var(--safe-area-inset-left));
+                padding-right: max(0px, var(--safe-area-inset-right));
+            }
         }
 
         /* Video Background Container */
@@ -72,11 +168,19 @@
             top: 50%;
             left: 50%;
             width: 177.77vh; /* 16:9 aspect ratio */
+            width: max(177.77vh, 100vw); /* Ensure full coverage */
             height: 100vh;
-            transform: translate(-50%, -50%);
+            height: max(100vh, 56.25vw); /* Maintain aspect ratio */
+            transform: translate(-50%, -50%) translateZ(0); /* Force GPU acceleration */
+            -webkit-transform: translate(-50%, -50%) translateZ(0);
+            -ms-transform: translate(-50%, -50%);
             pointer-events: none;
-            -webkit-transform: translate(-50%, -50%);
             object-fit: cover;
+            will-change: transform; /* Optimize for animations */
+            backface-visibility: hidden; /* Prevent flickering */
+            -webkit-backface-visibility: hidden;
+            perspective: 1000px; /* Fix for some mobile browsers */
+            -webkit-perspective: 1000px;
         }
 
         /* Overlay for better text readability */
@@ -86,8 +190,21 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.6));
+            background: linear-gradient(
+                to bottom,
+                var(--overlay-gradient-start),
+                var(--overlay-gradient-end)
+            );
             z-index: -1;
+            pointer-events: none;
+            mix-blend-mode: multiply;
+            mix-blend-mode: normal; /* Fallback */
+        }
+
+        @supports (mix-blend-mode: multiply) {
+            .video-overlay {
+                mix-blend-mode: multiply;
+            }
         }
 
         /* Hero Content */
@@ -102,17 +219,22 @@
         }
 
         .hero-content h1 {
-            font-size: 3.5rem;
+            font-size: clamp(2rem, 5vw + 1rem, 3.5rem); /* Fluid typography */
             margin-bottom: 1rem;
             font-weight: 700;
-            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+            text-shadow: var(--text-shadow-primary);
+            line-height: 1.2;
+            letter-spacing: -0.02em;
+            font-feature-settings: "kern" 1; /* Better kerning */
         }
 
         .hero-content p {
-            font-size: 1.3rem;
+            font-size: clamp(1rem, 2vw + 0.5rem, 1.3rem); /* Fluid typography */
             margin-bottom: 2rem;
             opacity: 0.95;
-            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.7);
+            text-shadow: var(--text-shadow-secondary);
+            line-height: 1.6;
+            max-width: 60ch; /* Optimal reading width */
         }
 
         .cta-button {
@@ -202,28 +324,140 @@
             }
         }
 
+        @media (prefers-reduced-motion: reduce) {
+            @keyframes fadeInUp {
+                from {
+                    opacity: 0;
+                }
+                to {
+                    opacity: 1;
+                }
+            }
+        }
+
         @keyframes spin {
             to {
                 transform: rotate(360deg);
             }
         }
 
-        /* Responsive Design */
-        @media (max-width: 768px) {
+        /* Responsive Design - Mobile First Approach */
+
+        /* Extra small devices (phones, less than 576px) */
+        @media (max-width: 575.98px) {
+            .video-background iframe {
+                width: 400vw;
+                height: 225vw; /* Maintain 16:9 */
+            }
+
+            .hero-content {
+                padding: 1rem;
+            }
+
+            .cta-button {
+                padding: 0.875rem 2rem;
+                font-size: 1rem;
+            }
+        }
+
+        /* Small devices (landscape phones, 576px and up) */
+        @media (min-width: 576px) and (max-width: 767.98px) {
+            .video-background iframe {
+                width: 300vw;
+                height: 168.75vw;
+            }
+        }
+
+        /* Medium devices (tablets, 768px and up) */
+        @media (min-width: 768px) and (max-width: 991.98px) {
+            .video-background iframe {
+                width: 200vw;
+                height: 112.5vw;
+            }
+        }
+
+        /* Large devices (desktops, 992px and up) */
+        @media (min-width: 992px) and (max-width: 1199.98px) {
+            .video-background iframe {
+                width: 177.77vh;
+                height: 100vh;
+            }
+        }
+
+        /* Extra large devices (large desktops, 1200px and up) */
+        @media (min-width: 1200px) {
+            .video-background iframe {
+                width: max(177.77vh, 100vw);
+                height: max(100vh, 56.25vw);
+            }
+        }
+
+        /* Ultra-wide monitors */
+        @media (min-aspect-ratio: 21/9) {
+            .video-background iframe {
+                width: 100vw;
+                height: 56.25vw;
+            }
+        }
+
+        /* Portrait tablets and large phones */
+        @media (min-width: 481px) and (max-width: 767px) and (orientation: portrait) {
+            .hero-section {
+                height: 80vh; /* Slightly reduced for better UX */
+            }
+        }
+
+        /* Landscape phones */
+        @media (max-height: 500px) and (orientation: landscape) {
+            .hero-section {
+                height: 100vh;
+                min-height: 300px;
+            }
+
             .hero-content h1 {
-                font-size: 2.5rem;
+                font-size: 1.75rem;
             }
 
             .hero-content p {
-                font-size: 1.1rem;
+                margin-bottom: 1rem;
+            }
+        }
+
+        /* Focus visible for keyboard navigation */
+        *:focus {
+            outline: 2px solid transparent;
+        }
+
+        *:focus-visible {
+            outline: 2px solid #667eea;
+            outline-offset: 2px;
+        }
+
+        /* Print styles */
+        @media print {
+            .hero-section {
+                display: none;
             }
 
-            .video-background iframe {
-                width: 300vw;
-                height: 100vh;
-                min-width: 100vw;
-                min-height: 100vh;
+            .content-section {
+                padding: 1rem;
+                color: #000;
             }
+        }
+
+        /* Fallback background image for no-JS */
+        .no-js .hero-section {
+            background: linear-gradient(
+                var(--overlay-gradient-start),
+                var(--overlay-gradient-end)
+            ),
+            url('https://i.ytimg.com/vi/wHMHuj0lTn0/maxresdefault.jpg') center/cover no-repeat;
+        }
+
+        .no-js .video-background,
+        .no-js .play-trigger,
+        .no-js .sound-control {
+            display: none;
         }
 
         /* Additional Content Section */
@@ -247,14 +481,31 @@
         }
     </style>
 </head>
-<body>
+<body class="no-js">
+    <script>document.body.classList.remove('no-js');</script>
+
+    <!-- Fallback message for very old browsers -->
+    <noscript>
+        <style>
+            .video-background, .play-trigger, .sound-control, .loading-screen {
+                display: none !important;
+            }
+            .hero-section {
+                background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.7)),
+                            url('https://i.ytimg.com/vi/wHMHuj0lTn0/maxresdefault.jpg') center/cover no-repeat;
+            }
+        </style>
+    </noscript>
     <!-- Loading Screen -->
     <div class="loading-screen" id="loadingScreen">
         <div class="loader"></div>
     </div>
 
+    <!-- Skip to content link for accessibility -->
+    <a href="#content" class="skip-link" style="position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden;">Skip to main content</a>
+
     <!-- Hero Section with YouTube Background -->
-    <section class="hero-section">
+    <section class="hero-section" role="banner" aria-label="Hero section with video background">
         <!-- YouTube Video Background -->
         <div class="video-background">
             <div id="youtube-player"></div>
@@ -267,10 +518,10 @@
         <div class="video-overlay"></div>
 
         <!-- Hero Content -->
-        <div class="hero-content">
-            <h1>Welcome to Innovation</h1>
+        <div class="hero-content" role="main" aria-live="polite">
+            <h1 id="hero-heading">Welcome to Innovation</h1>
             <p>Experience the future with immersive video backgrounds that captivate and inspire your audience</p>
-            <a href="#content" class="cta-button">Explore More</a>
+            <a href="#content" class="cta-button" role="button" aria-describedby="hero-heading">Explore More</a>
         </div>
 
         <!-- Sound Control Button -->
@@ -285,28 +536,121 @@
     </section>
 
     <!-- Additional Content Section -->
-    <section class="content-section" id="content">
+    <main class="content-section" id="content" role="main" tabindex="-1">
         <h2>About This Demo</h2>
         <p>This proof of concept demonstrates a YouTube video background implementation for hero sections. The video autoplays on page load (muted by default for browser compatibility), includes a smooth loading transition, and provides user controls for audio. The responsive design ensures the video scales properly across all device sizes while maintaining the 16:9 aspect ratio.</p>
-    </section>
+    </main>
 
     <!-- YouTube API Script -->
     <script>
-        // iOS Safari Detection and Preparation
+        // Enhanced Device Detection and Preparation
         (function() {
-            var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+            // Comprehensive device detection
+            var ua = navigator.userAgent || navigator.vendor || window.opera;
+            var isIOS = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
+            var isAndroid = /Android/.test(ua);
+            var isSafari = /^((?!chrome|android).)*safari/i.test(ua);
+            var isFirefox = /Firefox/.test(ua);
+            var isEdge = /Edg/.test(ua);
+            var isSamsung = /SamsungBrowser/.test(ua);
+            var isOpera = /OPR/.test(ua) || /Opera/.test(ua);
+
+            // Add device class to body for CSS hooks
+            if (isIOS) document.body.classList.add('ios-device');
+            if (isAndroid) document.body.classList.add('android-device');
+            if (isSafari) document.body.classList.add('safari-browser');
+
+            // Detect and handle various viewport and screen configurations
+            var viewportHeight = window.innerHeight;
+            var screenHeight = screen.height;
+            var hasNotch = false;
+
+            // iPhone X and later notch detection
             if (isIOS) {
-                // Add iOS-specific meta tags for better video handling
-                var metaTag = document.createElement('meta');
-                metaTag.name = 'apple-mobile-web-app-capable';
-                metaTag.content = 'yes';
-                document.head.appendChild(metaTag);
+                var ratio = screenHeight / screen.width;
+                hasNotch = ratio > 2;
+                if (hasNotch) {
+                    document.body.classList.add('has-notch');
+                }
+            }
+
+            // Set CSS custom property for actual viewport height
+            function setViewportHeight() {
+                var vh = window.innerHeight * 0.01;
+                document.documentElement.style.setProperty('--vh', vh + 'px');
+            }
+
+            setViewportHeight();
+            window.addEventListener('resize', setViewportHeight);
+            window.addEventListener('orientationchange', setViewportHeight);
+
+            // Detect connection type for adaptive quality
+            if ('connection' in navigator) {
+                connectionType = navigator.connection.effectiveType || 'unknown';
+                navigator.connection.addEventListener('change', function() {
+                    connectionType = navigator.connection.effectiveType;
+                    adaptVideoQuality();
+                });
+            }
+
+            // Performance observer for metrics
+            if ('PerformanceObserver' in window) {
+                try {
+                    var perfObserver = new PerformanceObserver(function(list) {
+                        var entries = list.getEntries();
+                        entries.forEach(function(entry) {
+                            if (entry.entryType === 'largest-contentful-paint') {
+                                console.log('LCP:', entry.startTime);
+                            }
+                        });
+                    });
+                    perfObserver.observe({ entryTypes: ['largest-contentful-paint'] });
+                } catch(e) {
+                    console.log('Performance monitoring not available');
+                }
             }
         })();
 
-        // YouTube API
+        // Adaptive video quality based on connection and device
+        function determineVideoQuality() {
+            // Check connection speed
+            if (connectionType === 'slow-2g' || connectionType === '2g') {
+                return 'small'; // 240p
+            } else if (connectionType === '3g') {
+                return 'medium'; // 360p
+            } else if (connectionType === '4g') {
+                return 'hd720'; // 720p
+            }
+
+            // Check device capabilities
+            var screenWidth = window.screen.width * (window.devicePixelRatio || 1);
+            if (screenWidth < 640) {
+                return 'small';
+            } else if (screenWidth < 1280) {
+                return 'medium';
+            } else if (screenWidth < 1920) {
+                return 'hd720';
+            }
+
+            return 'hd720'; // Default to 720p
+        }
+
+        function adaptVideoQuality() {
+            if (player && player.setPlaybackQuality) {
+                var quality = determineVideoQuality();
+                player.setPlaybackQuality(quality);
+            }
+        }
+
+        // YouTube API with error handling
         var tag = document.createElement('script');
         tag.src = "https://www.youtube.com/iframe_api";
+        tag.onerror = function() {
+            console.error('Failed to load YouTube API');
+            document.getElementById('loadingScreen').classList.add('fade-out');
+            // Show fallback content
+            document.body.classList.add('api-failed');
+        };
         var firstScriptTag = document.getElementsByTagName('script')[0];
         firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
 
@@ -316,6 +660,8 @@
         var hasInteracted = false;
         var playAttempts = 0;
         var maxPlayAttempts = 10;
+        var performanceMode = 'auto';
+        var connectionType = 'unknown';
 
         // YouTube API Ready Callback
         function onYouTubeIframeAPIReady() {
@@ -341,11 +687,15 @@
                     'start': 0,
                     'fs': 0,
                     'cc_load_policy': 0,
-                    'autohide': 1
+                    'autohide': 1,
+                    'hl': navigator.language || 'en',
+                    'cc_lang_pref': navigator.language || 'en',
+                    'vq': determineVideoQuality() // Adaptive quality
                 },
                 events: {
                     'onReady': onPlayerReady,
-                    'onStateChange': onPlayerStateChange
+                    'onStateChange': onPlayerStateChange,
+                    'onError': onPlayerError
                 }
             });
         }
@@ -402,6 +752,7 @@
             // Remove loading screen after a short delay
             setTimeout(() => {
                 document.getElementById('loadingScreen').classList.add('fade-out');
+                announceToScreenReader('Video background loaded and playing');
             }, 1500);
         }
 
@@ -446,13 +797,44 @@
                 muteIcon.style.display = 'none';
                 unmuteIcon.style.display = 'block';
                 isMuted = false;
+                announceToScreenReader('Sound unmuted');
             } else {
                 player.mute();
                 muteIcon.style.display = 'block';
                 unmuteIcon.style.display = 'none';
                 isMuted = true;
+                announceToScreenReader('Sound muted');
             }
+            savePreferences();
         });
+
+        // Player error handling
+        function onPlayerError(event) {
+            console.error('YouTube Player Error:', event.data);
+            // Error codes: 2 = invalid parameter, 5 = HTML5 error, 100 = video not found, 101/150 = embedding disabled
+            var errorMessage = 'Video playback error';
+            switch(event.data) {
+                case 2:
+                    errorMessage = 'Invalid video parameters';
+                    break;
+                case 5:
+                    errorMessage = 'HTML5 video error';
+                    break;
+                case 100:
+                    errorMessage = 'Video not found';
+                    break;
+                case 101:
+                case 150:
+                    errorMessage = 'Video cannot be played';
+                    break;
+            }
+
+            announceToScreenReader(errorMessage);
+            document.getElementById('loadingScreen').classList.add('fade-out');
+
+            // Fallback to static image
+            document.body.classList.add('video-error');
+        }
 
         // Smooth scroll for anchor links
         document.querySelector('.cta-button').addEventListener('click', function(e) {
@@ -588,6 +970,114 @@
         setTimeout(function() {
             clearInterval(retryInterval);
         }, 30000);
+
+        // Accessibility: Announce video state to screen readers
+        function announceToScreenReader(message) {
+            var announcement = document.createElement('div');
+            announcement.setAttribute('role', 'status');
+            announcement.setAttribute('aria-live', 'polite');
+            announcement.className = 'sr-only';
+            announcement.style.position = 'absolute';
+            announcement.style.left = '-10000px';
+            announcement.style.width = '1px';
+            announcement.style.height = '1px';
+            announcement.style.overflow = 'hidden';
+            announcement.textContent = message;
+            document.body.appendChild(announcement);
+            setTimeout(function() {
+                document.body.removeChild(announcement);
+            }, 1000);
+        }
+
+        // Enhanced keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            // Space or Enter to play/pause
+            if ((e.key === ' ' || e.key === 'Enter') && e.target === document.body) {
+                e.preventDefault();
+                if (player) {
+                    var state = player.getPlayerState();
+                    if (state === YT.PlayerState.PLAYING) {
+                        player.pauseVideo();
+                        announceToScreenReader('Video paused');
+                    } else {
+                        player.playVideo();
+                        announceToScreenReader('Video playing');
+                    }
+                }
+            }
+            // M key to toggle mute
+            if (e.key === 'm' || e.key === 'M') {
+                document.getElementById('soundToggle').click();
+            }
+        });
+
+        // Progressive enhancement: RequestIdleCallback for non-critical tasks
+        if ('requestIdleCallback' in window) {
+            requestIdleCallback(function() {
+                // Preload next section images or content
+                var link = document.createElement('link');
+                link.rel = 'prefetch';
+                link.href = '#content';
+                document.head.appendChild(link);
+            });
+        }
+
+        // Memory optimization: Clean up on page unload
+        window.addEventListener('beforeunload', function() {
+            if (player && player.destroy) {
+                player.destroy();
+            }
+            // Remove all event listeners
+            interactionEvents.forEach(function(event) {
+                document.removeEventListener(event, interactionHandler);
+            });
+        });
+
+        // Intersection Observer for lazy loading additional content
+        if ('IntersectionObserver' in window) {
+            var contentObserver = new IntersectionObserver(function(entries) {
+                entries.forEach(function(entry) {
+                    if (entry.isIntersecting) {
+                        // Content section is visible
+                        entry.target.classList.add('visible');
+                        announceToScreenReader('Additional content section is now visible');
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            var contentSection = document.getElementById('content');
+            if (contentSection) {
+                contentObserver.observe(contentSection);
+            }
+        }
+
+        // Save preferences to localStorage
+        function savePreferences() {
+            if ('localStorage' in window) {
+                try {
+                    localStorage.setItem('videoMuted', isMuted ? 'true' : 'false');
+                    localStorage.setItem('videoQuality', determineVideoQuality());
+                } catch(e) {
+                    console.log('LocalStorage not available');
+                }
+            }
+        }
+
+        // Load preferences from localStorage
+        function loadPreferences() {
+            if ('localStorage' in window) {
+                try {
+                    var savedMute = localStorage.getItem('videoMuted');
+                    if (savedMute !== null) {
+                        isMuted = savedMute === 'true';
+                    }
+                } catch(e) {
+                    console.log('Could not load preferences');
+                }
+            }
+        }
+
+        loadPreferences();
     </script>
 </body>
 </html>
