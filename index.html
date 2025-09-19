@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hero Section with YouTube Background Video</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Hero Section Container */
+        .hero-section {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Video Background Container */
+        .video-background {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            min-width: 100%;
+            min-height: 100%;
+            width: auto;
+            height: auto;
+            transform: translate(-50%, -50%);
+            z-index: -2;
+        }
+
+        /* Invisible play trigger overlay */
+        .play-trigger {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            cursor: pointer;
+            background: transparent;
+            border: none;
+            outline: none;
+            opacity: 0;
+            pointer-events: auto;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .play-trigger.active {
+            pointer-events: auto;
+        }
+
+        .play-trigger.hidden {
+            pointer-events: none;
+            display: none;
+        }
+
+        /* YouTube iFrame */
+        .video-background iframe {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 177.77vh; /* 16:9 aspect ratio */
+            height: 100vh;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            -webkit-transform: translate(-50%, -50%);
+            object-fit: cover;
+        }
+
+        /* Overlay for better text readability */
+        .video-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.6));
+            z-index: -1;
+        }
+
+        /* Hero Content */
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            color: white;
+            padding: 2rem;
+            max-width: 800px;
+            animation: fadeInUp 1.5s ease-out;
+        }
+
+        .hero-content h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+        }
+
+        .hero-content p {
+            font-size: 1.3rem;
+            margin-bottom: 2rem;
+            opacity: 0.95;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.7);
+        }
+
+        .cta-button {
+            display: inline-block;
+            padding: 1rem 2.5rem;
+            font-size: 1.1rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.5s ease;
+        }
+
+        .loading-screen.fade-out {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loader {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        /* Mute/Unmute Button */
+        .sound-control {
+            position: absolute;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+
+        .sound-control:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+        }
+
+        .sound-control svg {
+            width: 24px;
+            height: 24px;
+            fill: white;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .hero-content h1 {
+                font-size: 2.5rem;
+            }
+
+            .hero-content p {
+                font-size: 1.1rem;
+            }
+
+            .video-background iframe {
+                width: 300vw;
+                height: 100vh;
+                min-width: 100vw;
+                min-height: 100vh;
+            }
+        }
+
+        /* Additional Content Section */
+        .content-section {
+            padding: 4rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .content-section h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: #333;
+        }
+
+        .content-section p {
+            font-size: 1.1rem;
+            color: #666;
+            line-height: 1.8;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Hero Section with YouTube Background -->
+    <section class="hero-section">
+        <!-- YouTube Video Background -->
+        <div class="video-background">
+            <div id="youtube-player"></div>
+        </div>
+
+        <!-- Invisible Play Trigger -->
+        <button class="play-trigger" id="playTrigger" aria-label="Start video"></button>
+
+        <!-- Dark Overlay -->
+        <div class="video-overlay"></div>
+
+        <!-- Hero Content -->
+        <div class="hero-content">
+            <h1>Welcome to Innovation</h1>
+            <p>Experience the future with immersive video backgrounds that captivate and inspire your audience</p>
+            <a href="#content" class="cta-button">Explore More</a>
+        </div>
+
+        <!-- Sound Control Button -->
+        <button class="sound-control" id="soundToggle" title="Toggle Sound">
+            <svg id="muteIcon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
+            </svg>
+            <svg id="unmuteIcon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" style="display: none;">
+                <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+            </svg>
+        </button>
+    </section>
+
+    <!-- Additional Content Section -->
+    <section class="content-section" id="content">
+        <h2>About This Demo</h2>
+        <p>This proof of concept demonstrates a YouTube video background implementation for hero sections. The video autoplays on page load (muted by default for browser compatibility), includes a smooth loading transition, and provides user controls for audio. The responsive design ensures the video scales properly across all device sizes while maintaining the 16:9 aspect ratio.</p>
+    </section>
+
+    <!-- YouTube API Script -->
+    <script>
+        // iOS Safari Detection and Preparation
+        (function() {
+            var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+            if (isIOS) {
+                // Add iOS-specific meta tags for better video handling
+                var metaTag = document.createElement('meta');
+                metaTag.name = 'apple-mobile-web-app-capable';
+                metaTag.content = 'yes';
+                document.head.appendChild(metaTag);
+            }
+        })();
+
+        // YouTube API
+        var tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        var firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+        var player;
+        var videoId = 'wHMHuj0lTn0'; // Extracted from the YouTube URL
+        var isMuted = true;
+        var hasInteracted = false;
+        var playAttempts = 0;
+        var maxPlayAttempts = 10;
+
+        // YouTube API Ready Callback
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('youtube-player', {
+                width: '100%',
+                height: '100%',
+                videoId: videoId,
+                playerVars: {
+                    'autoplay': 1,
+                    'mute': 1,
+                    'controls': 0,
+                    'showinfo': 0,
+                    'rel': 0,
+                    'loop': 1,
+                    'playlist': videoId,
+                    'modestbranding': 1,
+                    'iv_load_policy': 3,
+                    'disablekb': 1,
+                    'enablejsapi': 1,
+                    'origin': window.location.origin,
+                    'playsinline': 1,
+                    'webkit-playsinline': 1,
+                    'start': 0,
+                    'fs': 0,
+                    'cc_load_policy': 0,
+                    'autohide': 1
+                },
+                events: {
+                    'onReady': onPlayerReady,
+                    'onStateChange': onPlayerStateChange
+                }
+            });
+        }
+
+        // Aggressive play attempt function
+        function attemptPlay() {
+            if (!player || playAttempts >= maxPlayAttempts) return;
+
+            playAttempts++;
+            var state = player.getPlayerState();
+
+            if (state !== YT.PlayerState.PLAYING && state !== YT.PlayerState.BUFFERING) {
+                player.mute();
+                player.playVideo();
+
+                // Keep trying
+                setTimeout(attemptPlay, 500);
+            } else {
+                // Success! Hide the trigger
+                document.getElementById('playTrigger').classList.add('hidden');
+                hasInteracted = true;
+            }
+        }
+
+        // Player Ready Event
+        function onPlayerReady(event) {
+            // iOS Safari specific handling
+            var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+            var isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+
+            // Always mute first for better autoplay success
+            event.target.mute();
+            event.target.setVolume(0);
+
+            // Initial play attempt
+            event.target.playVideo();
+
+            // Start aggressive retry mechanism
+            setTimeout(attemptPlay, 100);
+
+            // Setup intersection observer for viewport-based triggering
+            if ('IntersectionObserver' in window) {
+                var observer = new IntersectionObserver(function(entries) {
+                    entries.forEach(function(entry) {
+                        if (entry.isIntersecting && !hasInteracted) {
+                            player.playVideo();
+                        }
+                    });
+                }, { threshold: 0.1 });
+
+                observer.observe(document.querySelector('.hero-section'));
+            }
+
+            // Remove loading screen after a short delay
+            setTimeout(() => {
+                document.getElementById('loadingScreen').classList.add('fade-out');
+            }, 1500);
+        }
+
+        // Player State Change Event
+        function onPlayerStateChange(event) {
+            // Track successful playback
+            if (event.data === YT.PlayerState.PLAYING) {
+                hasInteracted = true;
+                document.getElementById('playTrigger').classList.add('hidden');
+                playAttempts = 0; // Reset attempts on success
+            }
+
+            // Restart video when it ends (backup for loop parameter)
+            if (event.data === YT.PlayerState.ENDED) {
+                player.seekTo(0);
+                player.playVideo();
+            }
+
+            // Handle paused state - always try to resume if muted
+            if (event.data === YT.PlayerState.PAUSED && !hasInteracted) {
+                if (isMuted) {
+                    // Aggressive resume attempt
+                    setTimeout(() => {
+                        player.playVideo();
+                    }, 50);
+                }
+            }
+
+            // Handle cued state (video ready but not playing)
+            if (event.data === YT.PlayerState.CUED) {
+                player.playVideo();
+            }
+        }
+
+        // Sound Toggle Functionality
+        document.getElementById('soundToggle').addEventListener('click', function() {
+            var muteIcon = document.getElementById('muteIcon');
+            var unmuteIcon = document.getElementById('unmuteIcon');
+
+            if (isMuted) {
+                player.unMute();
+                muteIcon.style.display = 'none';
+                unmuteIcon.style.display = 'block';
+                isMuted = false;
+            } else {
+                player.mute();
+                muteIcon.style.display = 'block';
+                unmuteIcon.style.display = 'none';
+                isMuted = true;
+            }
+        });
+
+        // Smooth scroll for anchor links
+        document.querySelector('.cta-button').addEventListener('click', function(e) {
+            e.preventDefault();
+            document.getElementById('content').scrollIntoView({
+                behavior: 'smooth'
+            });
+        });
+
+        // Fallback for slow connections and iOS
+        window.addEventListener('load', function() {
+            var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+            var timeout = isIOS ? 3000 : 5000; // Shorter timeout for iOS
+
+            setTimeout(() => {
+                const loadingScreen = document.getElementById('loadingScreen');
+                if (!loadingScreen.classList.contains('fade-out')) {
+                    loadingScreen.classList.add('fade-out');
+                }
+            }, timeout);
+        });
+
+        // iOS-specific: Handle visibility changes
+        document.addEventListener('visibilitychange', function() {
+            if (player && typeof player.getPlayerState === 'function') {
+                if (document.hidden) {
+                    // Page is hidden, pause the video
+                    player.pauseVideo();
+                } else {
+                    // Page is visible again, resume if muted
+                    if (isMuted) {
+                        player.playVideo();
+                    }
+                }
+            }
+        });
+
+        // User interaction triggers for Low Power Mode workaround
+        var interactionEvents = ['touchstart', 'touchend', 'click', 'scroll', 'keydown', 'mousedown', 'mousemove'];
+        var interactionHandler = function() {
+            if (!hasInteracted && player && player.playVideo) {
+                player.mute();
+                player.playVideo();
+                hasInteracted = true;
+
+                // Remove listeners after successful interaction
+                interactionEvents.forEach(function(event) {
+                    document.removeEventListener(event, interactionHandler, { passive: true });
+                });
+
+                document.getElementById('playTrigger').classList.add('hidden');
+            }
+        };
+
+        // Add all interaction listeners
+        interactionEvents.forEach(function(event) {
+            document.addEventListener(event, interactionHandler, { passive: true });
+        });
+
+        // Invisible play trigger button for iOS
+        document.getElementById('playTrigger').addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (player && player.playVideo) {
+                player.mute();
+                player.playVideo();
+                hasInteracted = true;
+                this.classList.add('hidden');
+            }
+        });
+
+        // Detect reduced motion preference
+        var prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        if (prefersReducedMotion.matches) {
+            // Still try to play but with lower quality for better performance
+            if (player && player.setPlaybackQuality) {
+                player.setPlaybackQuality('small');
+            }
+        }
+
+        // Battery level detection (if available)
+        if ('getBattery' in navigator) {
+            navigator.getBattery().then(function(battery) {
+                // If battery is low but charging, still try to play
+                if (battery.charging || battery.level > 0.2) {
+                    if (player && player.playVideo) {
+                        setTimeout(() => {
+                            player.playVideo();
+                        }, 1000);
+                    }
+                }
+            });
+        }
+
+        // Accelerometer/motion detection for play triggering
+        if (window.DeviceMotionEvent) {
+            var motionHandler = function(event) {
+                if (!hasInteracted && player &&
+                    (Math.abs(event.acceleration.x) > 0.5 ||
+                     Math.abs(event.acceleration.y) > 0.5 ||
+                     Math.abs(event.acceleration.z) > 0.5)) {
+                    player.playVideo();
+                    hasInteracted = true;
+                    window.removeEventListener('devicemotion', motionHandler);
+                }
+            };
+            window.addEventListener('devicemotion', motionHandler);
+        }
+
+        // Page focus trigger
+        window.addEventListener('focus', function() {
+            if (!hasInteracted && player && player.playVideo) {
+                player.mute();
+                player.playVideo();
+            }
+        });
+
+        // Periodic retry mechanism for stubborn Low Power Mode
+        var retryInterval = setInterval(function() {
+            if (hasInteracted || !player) {
+                clearInterval(retryInterval);
+                return;
+            }
+
+            var state = player.getPlayerState();
+            if (state !== YT.PlayerState.PLAYING && state !== YT.PlayerState.BUFFERING) {
+                player.mute();
+                player.playVideo();
+            }
+        }, 2000);
+
+        // Clear retry after 30 seconds to save resources
+        setTimeout(function() {
+            clearInterval(retryInterval);
+        }, 30000);
+    </script>
+</body>
+</html>
