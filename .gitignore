@@ -1,0 +1,85 @@
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+*~
+
+# Editor directories and files
+.idea
+.vscode
+*.swp
+*.swo
+*.swn
+*.bak
+.vim
+
+# Development environment
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Logs
+logs
+*.log
+
+# Testing
+coverage/
+.nyc_output
+
+# Build outputs
+dist/
+build/
+*.min.js
+*.min.css
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Claude specific (keep settings but ignore other generated files)
+.claude/*
+!.claude/settings.local.json
+
+# Database backups
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+chroma_db/*.log
+
+# Cache directories
+.cache/
+.parcel-cache/
+
+# Documentation build
+docs/_build/
+docs/.doctrees/
+
+# Python (if using for local server)
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+
+# Security - never commit these
+*.pem
+*.key
+*.cert
+*.crt
+.htaccess
+.htpasswd
